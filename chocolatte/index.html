@@ -237,6 +237,7 @@ a{color:inherit}
     else{fetch(T,{method:'POST',headers:{'Content-Type':'application/json'},body:d,keepalive:true}).catch(function(){});}}catch(e){}}
   send('view');
   document.addEventListener('protip-open',function(){send('protip');},{once:true});
+  document.addEventListener('mobilvy-open',function(){send('mobilvy');},{once:true});
   setTimeout(function(){send('t30');},30000);
   document.addEventListener('click',function(e){
     var a=e.target.closest&&e.target.closest('a'); if(!a)return;
@@ -247,5 +248,78 @@ a{color:inherit}
   },true);
 })();
 </script>
+<!-- Annonslabbet mobilvy v1 (2026-11-30, Boni + Jon): switch "Se dem som annons", proven i en story-telefon. Läser bilderna ur .fan och butiksnamnet ur .from b, inga mallfält behövs. -->
+<style id="mv-css">
+.mv-switch{display:flex;justify-content:center;margin:26px 0 -8px}
+.mv-seg{display:inline-flex;background:#fff;border:1px solid var(--rule);border-radius:999px;padding:4px;gap:2px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.mv-seg button{font:inherit;font-size:14px;font-weight:600;border:0;background:transparent;color:var(--ink-2);padding:9px 16px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .2s,color .2s}
+.mv-seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.mv-seg button:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.mv-seg svg{width:15px;height:15px;flex:none}
+.mv-stage{display:none;justify-content:center;align-items:center;gap:28px;padding:30px 0 22px}
+.table.mv-on .fan,.table.mv-on .sticker{display:none}
+.table.mv-on .mv-stage{display:flex}
+.mv-phone{position:relative;width:min(300px,78vw);aspect-ratio:300/620;background:#111;border-radius:46px;padding:11px;box-shadow:0 0 0 2px #2a2a2c,0 30px 60px -20px rgba(0,0,0,.45),0 12px 24px -12px rgba(0,0,0,.3);flex:none}
+.mv-screen{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;background:#000;cursor:pointer;-webkit-user-select:none;user-select:none}
+.mv-screen img.mv-img{position:absolute;left:0;top:30px;width:100%;aspect-ratio:9/16;height:auto;object-fit:cover;display:block;border-radius:12px}
+.mv-notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:86px;height:24px;background:#000;border-radius:14px;z-index:4}
+.mv-top{position:absolute;left:0;right:0;top:30px;padding:10px 10px 26px;border-radius:12px 12px 0 0;background:linear-gradient(rgba(0,0,0,.42),transparent);z-index:3;color:#fff}
+.mv-bars{display:flex;gap:3px;margin-bottom:9px}
+.mv-bars i{flex:1;height:2px;border-radius:2px;background:rgba(255,255,255,.38);overflow:hidden;position:relative}
+.mv-bars i b{position:absolute;inset:0;width:0;background:#fff}
+.mv-bars i.done b{width:100%}
+.mv-bars i.now b{animation:mv-fill 5s linear forwards}
+.mv-paused .mv-bars i.now b{animation-play-state:paused}
+@keyframes mv-fill{to{width:100%}}
+.mv-who{display:flex;align-items:center;gap:8px;font-size:12.5px;line-height:1.2}
+.mv-av{width:30px;height:30px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font-weight:800;font-size:13px;box-shadow:0 0 0 2px rgba(255,255,255,.9);flex:none}
+.mv-who b{font-weight:700}
+.mv-who small{display:block;font-size:11px;opacity:.85}
+.mv-x{margin-left:auto;font-size:20px;opacity:.9;line-height:1}
+.mv-bot{position:absolute;left:0;right:0;bottom:0;padding:0 14px 22px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff}
+.mv-up{width:14px;height:14px;opacity:.95}
+.mv-cta{background:#fff;color:#111;font-weight:700;font-size:13px;padding:8px 18px;border-radius:999px}
+.mv-side{max-width:250px;font-size:15px;color:var(--ink-2)}
+.mv-side b{color:var(--ink)}
+.mv-nav{display:flex;gap:8px;margin-top:14px}
+.mv-nav button{white-space:nowrap;font:inherit;font-size:14px;font-weight:600;border:1px solid var(--rule);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;color:var(--ink)}
+.mv-nav button[aria-current="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+@media (max-width:720px){.mv-stage{flex-direction:column;gap:16px}.mv-side{text-align:center;max-width:320px}.mv-nav{justify-content:center}}
+@media (prefers-reduced-motion:reduce){.mv-bars i.now b{animation:none;width:100%}}
+</style>
+<script id="mv-js">
+(function(){
+  function init(){
+    var table=document.querySelector('.table'), fan=table&&table.querySelector('.fan'); if(!fan||table.querySelector('.mv-stage')) return;
+    var imgs=[].slice.call(fan.querySelectorAll('img')).map(function(i){return i.getAttribute('src');}); if(!imgs.length) return;
+    var who=document.querySelector('.from b'), namn=(who?who.textContent:'Er butik').replace(/\s*\(.*\)\s*$/,'').trim()||'Er butik';
+    var ikon='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4.5" y="1.5" width="7" height="13" rx="1.6"/><path d="M7 12.3h2"/></svg>';
+    var rut='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="3" width="3.6" height="10" rx=".8"/><rect x="6.2" y="3" width="3.6" height="10" rx=".8"/><rect x="10.9" y="3" width="3.6" height="10" rx=".8"/></svg>';
+    var sw=document.createElement('div'); sw.className='mv-switch';
+    sw.innerHTML='<div class="mv-seg" role="group" aria-label="Visa annonserna"><button type="button" data-mv="0" aria-pressed="true">'+rut+'Bilderna</button><button type="button" data-mv="1" aria-pressed="false">'+ikon+'Se dem som annons</button></div>';
+    table.parentNode.insertBefore(sw,table);
+    var st=document.createElement('div'); st.className='mv-stage';
+    st.innerHTML='<div class="mv-phone"><div class="mv-screen" aria-label="Annonsen som story i mobilen. Tryck för nästa."><div class="mv-notch"></div><img class="mv-img" alt=""><div class="mv-top"><div class="mv-bars">'+imgs.map(function(){return '<i><b></b></i>';}).join('')+'</div><div class="mv-who"><span class="mv-av"></span><span><b class="mv-n"></b><small>Sponsrad</small></span><span class="mv-x" aria-hidden="true">&times;</span></div></div><div class="mv-bot"><svg class="mv-up" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2"><path d="M3 10l5-5 5 5"/></svg><span class="mv-cta">Handla nu</span></div></div></div>'
+      +'<div class="mv-side"><p>Så här möter annonsen era kunder i <b>Stories och Reels</b>, mellan vännernas inlägg. Rubriken och priset ligger där appens knappar inte täcker dem.</p><div class="mv-nav">'+imgs.map(function(_,i){return '<button type="button" data-mvi="'+i+'">Annons '+(i+1)+'</button>';}).join('')+'</div></div>';
+    table.appendChild(st);
+    st.querySelector('.mv-n').textContent=namn; st.querySelector('.mv-av').textContent=namn.charAt(0).toUpperCase();
+    var scr=st.querySelector('.mv-screen'), img=st.querySelector('.mv-img'), bars=[].slice.call(st.querySelectorAll('.mv-bars i')), navs=[].slice.call(st.querySelectorAll('[data-mvi]')), cur=0, timer=null, on=false, sent=false;
+    function visa(i){ cur=(i+imgs.length)%imgs.length; img.src=imgs[cur];
+      bars.forEach(function(b,k){ b.className=k<cur?'done':''; var x=b.firstChild; b.replaceChild(x.cloneNode(),x); }); bars[cur].className='now';
+      navs.forEach(function(n,k){ n.setAttribute('aria-current',k===cur?'true':'false'); });
+      clearTimeout(timer); if(on&&!scr.classList.contains('mv-paused')) timer=setTimeout(function(){ visa(cur+1); },5000); }
+    function lage(v){ on=v; table.classList.toggle('mv-on',v); [].forEach.call(sw.querySelectorAll('[data-mv]'),function(b){ b.setAttribute('aria-pressed',String((b.getAttribute('data-mv')==='1')===v)); });
+      clearTimeout(timer); if(v){ visa(cur); if(!sent){ sent=true; try{ document.dispatchEvent(new CustomEvent('mobilvy-open')); }catch(e){} } } }
+    sw.addEventListener('click',function(e){ var b=e.target.closest('[data-mv]'); if(b) lage(b.getAttribute('data-mv')==='1'); });
+    st.addEventListener('click',function(e){ var n=e.target.closest('[data-mvi]'); if(n){ visa(+n.getAttribute('data-mvi')); return; }
+      if(e.target.closest('.mv-screen')){ var r=scr.getBoundingClientRect(); visa(cur+((e.clientX-r.left)<r.width/3?-1:1)); } });
+    scr.addEventListener('pointerdown',function(){ scr.classList.add('mv-paused'); clearTimeout(timer); });
+    ['pointerup','pointerleave','pointercancel'].forEach(function(t){ scr.addEventListener(t,function(){ if(scr.classList.contains('mv-paused')){ scr.classList.remove('mv-paused'); clearTimeout(timer); if(on) timer=setTimeout(function(){ visa(cur+1); },5000); } }); });
+    imgs.forEach(function(u){ var p=new Image(); p.src=u; });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+</script>
+
 </body>
 </html>
